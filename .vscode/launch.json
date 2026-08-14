@@ -1,0 +1,33 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "python: sync_with_modelscope.py",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/sync_with_modelscope.py",
+            "console": "integratedTerminal",
+            "args": [
+                "--repo_id",
+                "modelscope-sync-action",
+                "--directory",
+                "${workspaceFolder}/test/gradio",
+                "--token",
+                "${env:MODELSCOPE_API_TOKEN}",
+                "--repo_type",
+                "studio",
+                "--sdk_type",
+                "gradio",
+                "--private",
+                "True",
+                "--include_readme",
+                "True",
+                "--generate_message",
+                "True"
+            ],
+            "env": {
+                "MODELSCOPE_ENDPOINT": "https://modelscope.ai"
+            }
+        }
+    ]
+}
