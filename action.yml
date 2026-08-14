@@ -1,0 +1,74 @@
+name: Sync With ModelScope
+description: An action to sync files on GitHub with a repo on ModelScope (https://modelscope.ai)
+author: nateraw
+branding:
+  icon: upload-cloud
+  color: yellow
+
+inputs:
+  repo_path:
+    description: Repository Path for sync
+    default: '.'
+  github_repo_id:
+    description: GitHub repo ID for sync
+    default: ''
+  subdirectory:
+    description: Subdirectory for sync
+    default: ''
+  include_readme:
+    description: Include README.md for sync
+    default: 'False'
+  generate_message:
+    description: Generate commit message for sync
+    default: 'False'
+  modelscope_repo_id:
+    description: ModelScope repo ID to sync
+    required: true
+  modelscope_token:
+    description: ModelScope access token
+    required: true
+  repo_type:
+    description: ModelScope repo type
+    default: 'studio'
+  sdk_type:
+    description: ModelScope Studio SDK to use
+    default: 'gradio'
+  private:
+    description: ModelScope repo private
+    default: 'False'
+  # https://github.com/actions/runner/issues/2473
+  action_repository:
+    description: Github Action repository
+    default: ${{ github.action_repository }}
+  action_ref:
+    description: Github Action ref
+    default: ${{ github.action_ref }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Checkout Source GitHub Repo to Push
+      if: ${{ inputs.github_repo_id != '' }}
+      uses: actions/checkout@v7
+      with:
+        repository: '${{ inputs.github_repo_id }}'
+        # Relative path under $GITHUB_WORKSPACE to place the repository
+        path: cloned_github_repo
+
+    - name: Push to hub
+      shell: bash
+      env:
+        # The `GITHUB_` variable cannot be overwritten, so it needs to be renamed.
+        GH_ACTION_REPOSITORY: ${{ inputs.action_repository }}
+        GH_ACTION_REF: ${{ inputs.action_ref }}
+      run: |
+        pip install -r ${{ github.action_path }}/requirements.txt
+        python ${{ github.action_path }}/sync_with_modelscope.py \
+          --repo_id ${{ inputs.modelscope_repo_id }} \
+          --directory "${{ inputs.github_repo_id != '' && format('cloned_github_repo/{0}', inputs.subdirectory) || format('{0}/{1}', inputs.repo_path, inputs.subdirectory) }}" \
+          --token ${{ inputs.modelscope_token }} \
+          --repo_type ${{ inputs.repo_type }} \
+          --sdk_type ${{ inputs.sdk_type }} \
+          --private ${{ (inputs.private == true || inputs.private == 'true' || inputs.private == 'True') && 'True' || 'False' }} \
+          --include_readme ${{ (inputs.include_readme == true || inputs.include_readme == 'true' || inputs.include_readme == 'True') && 'True' || 'False' }} \
+          --generate_message ${{ (inputs.generate_message == true || inputs.generate_message == 'true' || inputs.generate_message == 'True') && 'True' || 'False' }}
