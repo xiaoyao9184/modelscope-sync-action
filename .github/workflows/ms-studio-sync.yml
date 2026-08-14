@@ -1,0 +1,52 @@
+
+name: ModelScope Studio Sync
+
+on:
+  push:
+    branches:
+      - 'main'
+      - 'feature/**'
+
+jobs:
+  push-ms-studio:
+    name: Push source code to ModelScope
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Sync local repo Gradio directory to ModelScope
+        uses: ./
+        with:
+          # repo_path: '.'
+          modelscope_repo_id: '${{ secrets.MODELSCOPE_USERNAME }}/modelscope-sync-action-gradio'
+          modelscope_token: ${{ secrets.MODELSCOPE_TOKEN }}
+          private: true
+          repo_type: 'studio'
+          sdk_type: 'gradio'
+          subdirectory: 'test/gradio'
+
+      - name: Sync Github repo Gradio directory to ModelScope
+        uses: ./
+        with:
+          github_repo_id: '${{ github.repository_owner }}/modelscope-sync-action'
+          modelscope_repo_id: '${{ secrets.MODELSCOPE_USERNAME }}/modelscope-sync-action-gradio'
+          modelscope_token: ${{ secrets.MODELSCOPE_TOKEN }}
+          private: true
+          repo_type: 'studio'
+          sdk_type: 'gradio'
+          subdirectory: 'test/gradio'
+
+      - name: Sync README file with Git info to ModelScope
+        uses: xiaoyao9184/modelscope-sync-action@main
+        with:
+          # repo_path: '.'
+          modelscope_repo_id: '${{ secrets.MODELSCOPE_USERNAME }}/modelscope-sync-action-gradio'
+          modelscope_token: ${{ secrets.MODELSCOPE_TOKEN }}
+          private: true
+          repo_type: 'studio'
+          sdk_type: 'gradio'
+          subdirectory: 'test/gradio'
+          include_readme: true
+          generate_message: true
