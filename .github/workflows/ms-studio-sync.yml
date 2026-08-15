@@ -38,6 +38,9 @@ jobs:
           sdk_type: 'gradio'
           subdirectory: 'test/gradio'
 
+      - name: Prepare Space directory
+        run: bash scripts/link-gradio.sh --mode copy test/studio/ test/gradio/
+
       - name: Sync README file with Git info to ModelScope
         uses: xiaoyao9184/modelscope-sync-action@main
         with:
@@ -47,6 +50,6 @@ jobs:
           private: true
           repo_type: 'studio'
           sdk_type: 'gradio'
-          subdirectory: 'test/gradio'
+          subdirectory: 'test/studio'
           include_readme: true
           generate_message: true
