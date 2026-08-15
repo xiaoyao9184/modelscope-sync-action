@@ -17,7 +17,7 @@ datasets: #关联数据集
 models:
 - iic/ofa_ocr-recognition_general_base_zh
 deployspec:
-  entry_file: app.py
+  entry_file: gradio/app.py
 license: Apache License 2.0
 ---
 
