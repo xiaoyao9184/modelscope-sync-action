@@ -7,27 +7,101 @@
             "request": "launch",
             "program": "${workspaceFolder}/sync_with_modelscope.py",
             "console": "integratedTerminal",
+            "preLaunchTask": "shell: link gradio test studio",
             "args": [
                 "--repo_id",
-                "modelscope-sync-action",
+                "${input:modelscopeRepoId}",
                 "--directory",
-                "${workspaceFolder}/test/gradio",
+                "${input:syncDirectory}",
                 "--token",
-                "${env:MODELSCOPE_API_TOKEN}",
+                "${input:modelscopeToken}",
                 "--repo_type",
-                "studio",
+                "${input:repoType}",
                 "--sdk_type",
-                "gradio",
+                "${input:sdkType}",
                 "--private",
-                "True",
+                "${input:privateRepo}",
                 "--include_readme",
-                "True",
+                "${input:includeReadme}",
                 "--generate_message",
-                "True"
+                "${input:generateMessage}"
             ],
             "env": {
                 "MODELSCOPE_ENDPOINT": "https://modelscope.ai"
             }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "modelscopeRepoId",
+            "type": "promptString",
+            "description": "Model Scope repo id, e.g. username/space-name",
+            "default": "modelscope-sync-action"
+        },
+        {
+            "id": "syncDirectory",
+            "type": "promptString",
+            "description": "Directory to upload",
+            "default": "${workspaceFolder}/test/studio"
+        },
+        {
+            "id": "modelscopeToken",
+            "type": "promptString",
+            "description": "Model Scope token. Leave as ${env:MODELSCOPE_API_TOKEN} to read from environment.",
+            "default": "${env:MODELSCOPE_API_TOKEN}",
+            "password": true
+        },
+        {
+            "id": "repoType",
+            "type": "pickString",
+            "description": "Model Scope repo type",
+            "options": [
+                "studio",
+                "model",
+                "dataset"
+            ],
+            "default": "studio"
+        },
+        {
+            "id": "sdkType",
+            "type": "pickString",
+            "description": "Space SDK, only used when repo_type is studio",
+            "options": [
+                "gradio",
+                "streamlit",
+                "static"
+            ],
+            "default": "gradio"
+        },
+        {
+            "id": "privateRepo",
+            "type": "pickString",
+            "description": "Create repo as private if it does not exist",
+            "options": [
+                "False",
+                "True"
+            ],
+            "default": "False"
+        },
+        {
+            "id": "includeReadme",
+            "type": "pickString",
+            "description": "Include README.md when uploading",
+            "options": [
+                "False",
+                "True"
+            ],
+            "default": "True"
+        },
+        {
+            "id": "generateMessage",
+            "type": "pickString",
+            "description": "Generate a commit message from the local git repository",
+            "options": [
+                "False",
+                "True"
+            ],
+            "default": "False"
         }
     ]
 }
